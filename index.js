@@ -262,6 +262,13 @@ var renderTime;
 
 paper.view.autoUpdate = false;
 
+// Yield once before the first layer. The very first Clipper boolean op — when run
+// before paper.js has rendered/yielded once — returns an empty result, which used to
+// silently wipe out layer 0 (the backer): only 11 of 12 layers rendered. A single
+// event-loop turn + view update warms paper.js so the first real op (drawFrame(0)) works.
+paper.view.update();
+await new Promise(resolve => setTimeout(resolve, 0));
+
 for (z = 0; z < stacks; z++) {
     drawFrame(z); // Draw the initial frame
         
